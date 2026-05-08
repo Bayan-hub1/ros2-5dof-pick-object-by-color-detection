@@ -1,0 +1,65 @@
+# ROS 2 / colcon build artifacts
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python packaging
+*.egg-info/
+.eggs/
+dist/
+pip-wheel-metadata/
+
+# Gazebo / simulation logs and local state
+*.log
+gazebo.log
+gzserver.log
+gzclient.log
+.gazebo/
+*.bag
+*.db3
+*.mcap
+
+# Docker / local environment overrides
+.env
+.env.*
+!.env.example
+docker-compose.override.yml
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+.codex
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak

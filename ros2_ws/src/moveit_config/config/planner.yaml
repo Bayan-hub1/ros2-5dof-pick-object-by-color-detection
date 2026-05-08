@@ -1,0 +1,6 @@
+motion_executor:
+  ros__parameters:
+    default_zone: bin_a
+    zones.bin_a: [0.2, -0.8, 1.0, -0.4, 0.0]
+    zones.bin_b: [-0.8, -0.7, 1.1, -0.5, 0.0]
+    zones.reject: [1.1, -0.6, 0.8, -0.5, 0.0]

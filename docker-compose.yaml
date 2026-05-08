@@ -1,0 +1,148 @@
+services:
+  workspace_builder:
+    build:
+      context: .
+      dockerfile: container/c5-dev/Dockerfile
+    container_name: workspace_builder
+    network_mode: host
+    volumes:
+      - ./ros2_ws:/ros2_ws
+    command: >
+      bash -c "
+      source /opt/ros/humble/setup.bash &&
+      cd /ros2_ws &&
+      rm -rf build install log &&
+      colcon build
+      "
+
+  ros_core:
+    image: ros:humble
+    container_name: ros_core
+    network_mode: host
+    command: bash -c "sleep infinity"
+
+  gazebo_sim:
+    build:
+      context: .
+      dockerfile: container/c1-simulation-gazebo/Dockerfile
+    container_name: gazebo_sim
+    network_mode: host
+    depends_on:
+      ros_core:
+        condition: service_started
+      workspace_builder:
+        condition: service_completed_successfully
+    environment:
+      - DISPLAY=${DISPLAY}
+      - XAUTHORITY=/root/.Xauthority
+      - QT_X11_NO_MITSHM=1
+      - LIBGL_ALWAYS_SOFTWARE=1
+      - MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
+      - LIBGL_DRI3_DISABLE=1
+      - QT_QUICK_BACKEND=software
+      - XDG_RUNTIME_DIR=/tmp/runtime-root
+      - GAZEBO_MODEL_PATH=/opt/ros/humble/share:/usr/share/gazebo-11/models
+      - GAZEBO_AUDIO_DEVICE=none
+      - ALSOFT_DRIVERS=null
+      - SDL_AUDIODRIVER=dummy
+    volumes:
+      - ./ros2_ws:/ros2_ws
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ${HOME}/.Xauthority:/root/.Xauthority:ro
+    command: >
+      bash -c "
+      source /opt/ros/humble/setup.bash &&
+      source /ros2_ws/install/setup.bash &&
+      ros2 launch robot_description sim.launch.py gui:=true use_rviz:=false
+      "
+
+  moveit_planner:
+    build:
+      context: .
+      dockerfile: container/c2-planning-moveit/Dockerfile
+    container_name: moveit_planner
+    network_mode: host
+    depends_on:
+      gazebo_sim:
+        condition: service_started
+      workspace_builder:
+        condition: service_completed_successfully
+    volumes:
+      - ./ros2_ws:/ros2_ws
+    command: >
+      bash -c "
+      source /opt/ros/humble/setup.bash &&
+      source /ros2_ws/install/setup.bash &&
+      ros2 launch moveit_config demo.launch.py
+      "
+
+  perception:
+    build:
+      context: .
+      dockerfile: container/c3-perception-qr/Dockerfile
+    container_name: perception
+    network_mode: host
+    depends_on:
+      gazebo_sim:
+        condition: service_started
+      workspace_builder:
+        condition: service_completed_successfully
+    volumes:
+      - ./ros2_ws:/ros2_ws
+    command: bash -c "sleep infinity"
+
+  decision:
+    build:
+      context: .
+      dockerfile: container/c4-decision/Dockerfile
+    container_name: decision
+    network_mode: host
+    depends_on:
+      perception:
+        condition: service_started
+      workspace_builder:
+        condition: service_completed_successfully
+    volumes:
+      - ./ros2_ws:/ros2_ws
+    command: bash -c "sleep infinity"
+
+  rviz:
+    build:
+      context: .
+      dockerfile: container/c2-planning-moveit/Dockerfile
+    container_name: rviz
+    network_mode: host
+    depends_on:
+      moveit_planner:
+        condition: service_started
+      workspace_builder:
+        condition: service_completed_successfully
+    environment:
+      - DISPLAY=${DISPLAY}
+      - XAUTHORITY=/root/.Xauthority
+      - LIBGL_ALWAYS_SOFTWARE=1
+      - MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
+      - LIBGL_DRI3_DISABLE=1
+      - QT_QUICK_BACKEND=software
+      - XDG_RUNTIME_DIR=/tmp/runtime-root
+    volumes:
+      - ./ros2_ws:/ros2_ws
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ${HOME}/.Xauthority:/root/.Xauthority:ro
+    command: >
+      bash -c "
+      source /opt/ros/humble/setup.bash &&
+      source /ros2_ws/install/setup.bash &&
+      ros2 launch moveit_config rviz.launch.py
+      "
+
+  workspace:
+    build:
+      context: .
+      dockerfile: container/c5-dev/Dockerfile
+    container_name: ros2_dev
+    network_mode: host
+    volumes:
+      - ./ros2_ws:/ros2_ws
+    stdin_open: true
+    tty: true

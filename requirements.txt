@@ -1,0 +1,17 @@
+# Local Python lint/static-check dependencies.
+# ROS 2 packages such as rclpy, sensor_msgs, cv_bridge, launch, launch_ros,
+# and ament_index_python are installed by ROS packages, not pip.
+# Before linting ROS imports locally, source your ROS environment, for example:
+#   source /opt/ros/humble/setup.bash
+
+ruff>=0.8.0
+black>=24.10.0
+isort>=5.13.2
+mypy>=1.13.0
+pytest>=8.3.0
+
+numpy>=1.26
+opencv-python>=4.10.0
+PyYAML>=6.0.2
+types-PyYAML>=6.0.12.20240917
+setuptools>=75.0.0
